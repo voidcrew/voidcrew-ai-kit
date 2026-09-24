@@ -1,0 +1,41 @@
+# KIT: id-linked brig cell (3x3 interior). Windoor entrance on the hallway line,
+# flasher + button outside, camera per cell. Duplicate with new id per cell.
+name = "kit_brig_cell"
+
+[defaults]
+turf = "/turf/open/floor/iron/dark"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall/r_wall"]
+# cell door: brig windoor on the hallway trimline
+"D" = [
+  "/obj/machinery/door/window/brigdoor/security/cell/left/directional/south{id = \"kit_cell_1\"; name = \"Cell 1\"}",
+  "/obj/effect/turf_decal/trimline/red/filled/line",
+  "/turf/open/floor/iron",
+]
+# bed bolted to the wall corner, cell timer button lives on the outside wall
+"b" = ["/obj/structure/bed", "/obj/effect/spawner/random/bedsheet", "/obj/machinery/light/small/directional/north"]
+"t" = ["/obj/structure/toilet{dir = 4}"]
+"." = []
+# hallway tile outside with the timer + flasher mounted toward the cell
+"h" = [
+  "/obj/machinery/status_display/door_timer{id = \"kit_cell_1\"; name = \"Cell 1\"; pixel_y = -32}",
+  "/obj/effect/turf_decal/trimline/red/filled/line",
+  "/turf/open/floor/iron",
+]
+"f" = [
+  "/obj/machinery/flasher/directional/south{id = \"kit_cell_1_flash\"}",
+  "/obj/effect/turf_decal/trimline/red/filled/line",
+  "/turf/open/floor/iron",
+]
+"c" = ["/obj/machinery/camera/autoname/directional/east"]
+
+[grid]
+map = '''
+WWWWW
+Wb.tW
+W..cW
+WWDWW
+.hf..
+'''

@@ -1,0 +1,41 @@
+# KIT: station infrastructure trio — the stacks every serviced room is built from.
+# Paste the legend entries into your plan and compose room tiles with { base = "..." }.
+# Station/ship maps only; ruins and short-hop shuttles have NO pipe/cable network.
+name = "kit_infrastructure"
+
+[defaults]
+turf = "/turf/open/floor/iron"
+area = "/area/ruin/powered"
+
+[grid]
+map = '''
+WWWWW
+WsvFW
+W.p.W
+WaDcW
+'''
+
+[legend]
+"W" = ["/turf/closed/wall"]
+# "." — the trio: every serviced floor tile carries cable + both hidden manifolds
+"." = [
+  "/obj/structure/cable",
+  "/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4",
+  "/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2",
+]
+# one vent_pump + one vent_scrubber per room, on trio tiles
+"v" = { base = ".", add = ["/obj/machinery/atmospherics/components/unary/vent_pump/on{dir = 2}"] }
+"s" = { base = ".", add = ["/obj/machinery/atmospherics/components/unary/vent_scrubber/on{dir = 2}"] }
+# APC tile: MUST also hold a cable node; sits on the floor tile facing its wall
+"a" = { base = ".", add = ["/obj/machinery/power/apc/auto_name/directional/west"] }
+# wall-gear examples sharing the room: firealarm on floor tile adjacent to its wall
+"F" = { base = ".", add = ["/obj/machinery/firealarm/directional/north"] }
+"c" = { base = ".", add = ["/obj/machinery/camera/autoname/directional/east"] }
+# door tile: airlock + firedoor + access helper, trio continues underneath
+"D" = { base = ".", add = [
+  "/obj/machinery/door/airlock{name = \"Room\"}",
+  "/obj/machinery/door/firedoor",
+  "/obj/effect/mapping_helpers/airlock/access/any/service/maintenance",
+] }
+# pipe-only corridor tile (no scrubbers run, e.g. maint)
+"p" = { base = "." }

@@ -1,0 +1,29 @@
+# KIT: bridge/cockpit console arc — consoles face the viewport, captain chair at
+# the focus, dark formal floor. Swap console types for the ship's role.
+name = "kit_cockpit"
+
+[defaults]
+turf = "/turf/open/floor/iron/dark"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+# viewport: window spawner row (grille + panes build at init)
+"w" = ["/obj/effect/spawner/structure/window/reinforced", "/turf/open/floor/plating"]
+# console row facing the glass (dir points at the operator)
+"1" = ["/obj/machinery/computer/security{dir = 2}"]
+"2" = ["/obj/machinery/computer/crew{dir = 2}"]
+"3" = ["/obj/machinery/computer/atmos_alert{dir = 2}"]
+# operator line: comfy chairs facing the consoles
+"c" = ["/obj/structure/chair/comfy/shuttle{dir = 1}", "/obj/effect/turf_decal/siding/dark{dir = 1}"]
+# captain focus tile, one step back, centered
+"K" = ["/obj/structure/chair/comfy/black{dir = 1}", "/obj/effect/turf_decal/box"]
+"." = []
+
+[grid]
+map = '''
+WwwwW
+W123W
+WcccW
+W.K.W
+'''

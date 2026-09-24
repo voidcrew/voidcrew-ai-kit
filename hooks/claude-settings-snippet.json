@@ -1,0 +1,21 @@
+{
+  "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"{{KIT}}/hooks/block-ai-attribution.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

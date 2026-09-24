@@ -1,0 +1,26 @@
+# KIT: 3x2 dorm cabin. Repeat with authored variety: alternate wood/carpet floor,
+# swap dresser for wood table + paper spawner, rotate the poster.
+name = "kit_dorm_cabin"
+
+[defaults]
+turf = "/turf/open/floor/wood"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+"b" = ["/obj/structure/bed", "/obj/effect/spawner/random/bedsheet", "/obj/item/pillow/random"]
+"d" = ["/obj/structure/dresser", "/obj/machinery/newscaster/directional/north"]
+"l" = ["/obj/machinery/light/small/directional/west"]
+# door tile matches corridor-side warmth (wood turf), no firedoor on cabins
+"D" = ["/obj/machinery/door/airlock/wood{name = \"Cabin 1\"}"]
+"." = []
+"p" = ["/obj/effect/decal/cleanable/dirt", "/turf/open/floor/iron"]
+
+[grid]
+map = '''
+WWWW
+WbdW
+Wl.W
+WWDW
+..p.
+'''

@@ -1,0 +1,34 @@
+# KIT: the five-part corpse vignette (ruin storytelling formula):
+# corpse + decal trail leading to it + spent weapon/tool + fluff paper ON the body
+# + the culprit (dead or alive). ~6 atoms, items pixel-nudged. Adapt paths to theme.
+name = "kit_corpse_scene"
+
+[defaults]
+turf = "/turf/open/floor/plating"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+"." = []
+# blood trail tiles leading toward the body (directional drip run)
+"t" = ["/obj/effect/decal/cleanable/blood/tracks{dir = 4}"]
+# the body: remains + pooled blood + the paper that explains everything
+"X" = [
+  "/obj/effect/decal/remains/human",
+  "/obj/effect/decal/cleanable/blood/old",
+  "/obj/item/paper/crumpled/bloody{name = \"scrawled note\"; default_raw_text = \"it came from the vents\"}",
+]
+# the spent weapon a tile away, nudged like it was dropped
+"g" = ["/obj/item/gun/ballistic/automatic/pistol/no_mag{pixel_x = 5; pixel_y = -3}", "/obj/item/ammo_casing/spent{pixel_x = -4}"]
+# the culprit: dead or alive — a mob spawner or its own remains
+"m" = ["/obj/effect/decal/remains/xeno", "/obj/effect/decal/cleanable/blood/gibs/old"]
+"d" = ["/obj/effect/decal/cleanable/dirt"]
+
+[grid]
+map = '''
+WWWWW
+Wd.mW
+Wt.gW
+WtXdW
+WWWWW
+'''

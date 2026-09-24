@@ -1,0 +1,56 @@
+# Ship modular-slot kit - the verified stacks from the kilo phase-4 conversion
+# (2026-07-22). Demonstrates the full hull<->module contract on a toy 6x4 room:
+# hull slot marker, module connector corner, the standard boundary stub door
+# (cable + supply L4 + scrubber L2 crossing the door tile), the under-wall
+# umbilical, a cryopod pair, and the namespaced shuttered exterior window.
+#
+# Usage notes (the contract, as shipped on kilo):
+# - Hull side: /obj/modular_map_root/ship_upgrade{key = "<ship>_<slot>"} sits on a
+#   BARE plating tile at the pocket's SW corner; every other pocket tile is bare
+#   plating too (module movables ADD onto whatever the hull leaves there).
+# - Module side: /obj/modular_map_connector on the module tile that must land on
+#   the marker (SW corner by kilo convention). Module dmms use /area/template_noop
+#   everywhere and /turf/template_noop for tiles the module must not touch.
+# - Enclosed slot rooms get their own /area; every module for them ships APC +
+#   air alarm + vent + scrubber (hull provides none). Open pockets inside a hull
+#   room keep the hull's APC/alarm - modules there must NOT add an APC.
+# - Unary vents/scrubbers: dir points AT the pipe they connect to. Two unaries
+#   (supply L4 + scrub L2) can share one tile - different piping layers.
+# - Never let a slot pocket sever a hull trunk: reroute cable+pipes around the
+#   pocket on permanent tiles, under walls if needed (the umbilical "U" below).
+name = "kit_ship_modular_slot"
+
+[defaults]
+turf = "/turf/open/floor/plating"
+area = "/area/ruin/powered"
+
+[grid]
+map = '''
+WWVWWW
+WpcbeW
+DsmbxU
+WWWWWW
+'''
+
+[legend]
+"W" = ["/turf/closed/wall/mineral/titanium/nodiagonal"]
+# shuttered exterior window: spawner + poddoor on a NAMESPACED id, one button fleet-wide
+"V" = ["/obj/effect/spawner/structure/window/reinforced/shuttle", "/obj/machinery/door/poddoor{id = \"kit_windows\";name = \"Exterior Window Blast Door\"}"]
+# boundary stub door: cable + supply(L4) + scrubber(L2) cross the door tile;
+# this is the hull-side interface every module lands its own runs against
+"D" = ["/obj/effect/turf_decal/trimline/neutral/warning", "/obj/machinery/door/airlock/shuttle{name = \"Ship Services\"}", "/obj/machinery/door/firedoor", "/obj/structure/cable", "/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4", "/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2", "/turf/open/floor/mineral/plastitanium"]
+# cryopod with the console stacked against the wall behind it (kilo pattern),
+# plus the shared-tile vent+scrub pair
+"p" = ["/obj/effect/turf_decal/stripes", "/obj/machinery/light/small{dir = 8}", "/obj/machinery/cryopod", "/obj/machinery/computer/cryopod{pixel_y = 32}", "/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{dir = 2}", "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{dir = 2}", "/turf/open/floor/wood"]
+"c" = ["/obj/effect/turf_decal/stripes", "/obj/machinery/cryopod", "/turf/open/floor/wood"]
+# hull slot marker on bare plating (what an empty slot looks like)
+"s" = ["/obj/modular_map_root/ship_upgrade{key = \"kit_service\"}", "/obj/structure/cable", "/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4", "/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2"]
+# module connector corner as a module dmm would ship it: connector + APC + cable
+# (APC only for enclosed slot rooms - see notes)
+"m" = ["/obj/modular_map_connector", "/obj/structure/cable", "/obj/machinery/power/apc/auto_name/directional/south"]
+"b" = ["/obj/structure/cable", "/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4", "/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2"]
+"e" = ["/obj/machinery/airalarm/directional/north", "/obj/structure/cable"]
+"x" = ["/obj/effect/decal/cleanable/dirt", "/obj/structure/cable"]
+# under-wall umbilical: cable + both pipe nets crossing beneath a wall turf so a
+# bared pocket can never sever the hull trunk
+"U" = ["/obj/structure/cable", "/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4", "/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2", "/turf/closed/wall/mineral/titanium/nodiagonal"]

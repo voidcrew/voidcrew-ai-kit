@@ -1,0 +1,8 @@
+# Local build output and caches
+tools/bin/
+__pycache__/
+*.pyc
+
+# Obsidian per-user state
+vault/.obsidian/workspace*.json
+vault/.trash/

@@ -1,0 +1,43 @@
+# KIT: external airlock chain — every pressure/weather skin penetration is this
+# full chain: paired external airlocks + cyclelink helpers, bare plating chamber,
+# fans/tiny if the outside has weather/vacuum, survival gear racked just inside.
+name = "kit_external_airlock"
+
+[defaults]
+turf = "/turf/open/floor/plating"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+# outer door: external airlock + cyclelink + fan (weather/atmos holder)
+"O" = [
+  "/obj/machinery/door/airlock/external/ruin{name = \"External Airlock\"}",
+  "/obj/effect/mapping_helpers/airlock/cyclelink_helper{dir = 4}",
+  "/obj/structure/fans/tiny",
+]
+# chamber tile: bare plating + caution decal
+"c" = ["/obj/effect/turf_decal/caution{dir = 4}"]
+# inner door: paired cyclelink pointing back out
+"I" = [
+  "/obj/machinery/door/airlock/external/ruin{name = \"External Airlock\"}",
+  "/obj/effect/mapping_helpers/airlock/cyclelink_helper{dir = 8}",
+]
+# survival gear just inside: rack + suit/tank spawners, bot decal underneath
+"r" = [
+  "/obj/structure/rack",
+  "/obj/item/clothing/mask/breath",
+  "/obj/item/tank/internals/oxygen{pixel_x = 3}",
+  "/obj/effect/turf_decal/bot",
+  "/turf/open/floor/iron",
+]
+"." = ["/turf/open/floor/iron"]
+
+# chain reads left-to-right: outside → outer door → chamber → inner door → gear rack
+"o" = ["/turf/open/misc/dust/lit", "/area/overmap_encounter/planetoid/wasteland"]
+
+[grid]
+map = '''
+WWWWW
+oOcIr
+WWWWW
+'''

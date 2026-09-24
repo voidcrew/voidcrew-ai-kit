@@ -1,0 +1,25 @@
+# KIT: wet block bathroom — freezer floor = wet register, toilet stall + shower +
+# sink w/ mirror. Repeat the stall column for communal restrooms.
+name = "kit_bathroom"
+
+[defaults]
+turf = "/turf/open/floor/iron/freezer"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+"t" = ["/obj/structure/toilet{dir = 4}", "/obj/machinery/light/small/directional/west"]
+"s" = ["/obj/machinery/shower/directional/north", "/obj/effect/turf_decal/siding/blue{dir = 1}"]
+"k" = ["/obj/structure/sink/directional/east", "/obj/structure/mirror/directional/east"]
+"." = []
+"D" = ["/obj/machinery/door/airlock{name = \"Bathroom\"}", "/turf/open/floor/iron/freezer"]
+# privacy windoor for the toilet stall
+"w" = ["/obj/machinery/door/window{dir = 4; name = \"Stall\"}"]
+
+[grid]
+map = '''
+WWWWW
+Wt.sW
+Ww.kW
+WWDWW
+'''

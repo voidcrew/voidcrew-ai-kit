@@ -1,0 +1,31 @@
+# KIT: one-tile service counter (bar/kitchen/cargo/HoP grammar).
+# Counter = reinforced table + preopen shutter (+ windoor for pass-through)
+# on the SAME tile; desk bell pixel-nudged; queue decal on the public side.
+name = "kit_service_counter"
+
+[defaults]
+turf = "/turf/open/floor/iron"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+"." = []
+# public approach tile: queue/loading marker
+"q" = ["/obj/effect/turf_decal/loading_area{dir = 1}"]
+# plain counter run tile
+"t" = ["/obj/structure/table/reinforced", "/obj/machinery/door/poddoor/shutters/preopen{dir = 4; id = \"kit_counter\"; name = \"Counter Shutters\"}", "/obj/effect/turf_decal/delivery"]
+# service tile: counter + desk bell (nudged) + windoor facing the public side
+"b" = { base = "t", add = ["/obj/structure/desk_bell{pixel_x = -6; pixel_y = 4}"] }
+# staff-side shutter button on the wall behind the counter
+"B" = ["/turf/closed/wall"]
+# staff floor with the button mounted from the floor side
+"u" = ["/obj/machinery/button/door/directional/north{id = \"kit_counter\"; name = \"Counter Shutters\"}"]
+"s" = []
+
+[grid]
+map = '''
+WWBWW
+s.u.s
+ttbtt
+.q.q.
+'''

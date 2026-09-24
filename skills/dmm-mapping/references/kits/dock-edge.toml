@@ -1,0 +1,37 @@
+# KIT: cargo dock edge — conveyor line punching through the outer wall under a
+# poddoor, stripes hugging the belt, switch on the walkway, flaps at the interior end.
+name = "kit_dock_edge"
+
+[defaults]
+turf = "/turf/open/floor/plating"
+area = "/area/ruin/powered"
+
+[legend]
+"W" = ["/turf/closed/wall"]
+"o" = ["/turf/open/space/basic", "/area/space"]
+# poddoor tile where the belt exits the hull
+"P" = [
+  "/obj/machinery/door/poddoor{id = \"kit_dock\"; name = \"Dock Loading Door\"}",
+  "/obj/machinery/conveyor{dir = 8; id = \"kit_belt\"}",
+]
+# belt run: conveyor + stripes hugging the walkway edge, always on plating
+"c" = ["/obj/machinery/conveyor{dir = 8; id = \"kit_belt\"}", "/obj/effect/turf_decal/stripes/line{dir = 1}"]
+# interior end: plasticflaps mark the goods-only boundary
+"f" = ["/obj/structure/plasticflaps", "/obj/machinery/conveyor{dir = 8; id = \"kit_belt\"}"]
+# walkway tile with the belt switch + stand-clear warning
+"s" = [
+  "/obj/machinery/conveyor_switch/oneway{id = \"kit_belt\"; name = \"Loading Conveyor\"; pixel_x = -8}",
+  "/obj/effect/turf_decal/caution/stand_clear",
+  "/turf/open/floor/iron",
+]
+# door control button next to the dock on the wall side
+"b" = ["/obj/machinery/button/door/directional/north{id = \"kit_dock\"; name = \"Dock Door Control\"; req_access = list(\"cargo\")}", "/turf/open/floor/iron"]
+"." = ["/turf/open/floor/iron"]
+
+[grid]
+map = '''
+oWWWWW
+ofccPo
+o.sb.o
+oWWWWW
+'''
