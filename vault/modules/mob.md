@@ -33,9 +33,8 @@ Most upstream animals are now basic mobs, so despite the folder name, most files
 - `bear.dm` — `/mob/living/basic/bear/cave`, 70 HP brown bear, wasteland + beach factions; spawned by cave dens.
 - `gorilla.dm` — `/mob/living/basic/gorilla/beach`, the jungle-biome gorilla, retuned: 160 HP, slower than a running human, no paralyze, and a telegraphed 4-second amputation instead of upstream's silent instant one.
 - `hivebot.dm` — `/mob/living/basic/hivebot/rapid/wasteland`, faction plus a damage bump.
-- `pirate.dm` — `/mob/living/basic/trooper/pirate/{melee,ranged}/beach` and `/boat` variants (custom sprites, no atmos/cold damage).
+- (`pirate.dm` and `wasteland/hermits.dm` are gone, 2026-11-08: beach and boat pirates and the hermits are human NPCs, see [[modules/human_npcs]].)
 - `giant_spider.dm` — wasteland spiders with `BB_SPIDER_WEB_ACTION` cleared so they do not web.
-- `wasteland/hermits.dm` — `/mob/living/simple_animal/hostile/asteroid/hermit`, mute ranting human-shaped wasteland NPCs that drop a dressed corpse from [[modules/mob_spawn]] on death. Ranged `hunter` (.38) and `gunslinger` (4.6×30mm burst) upgrades; `survivor/random` rolls 10% gunslinger then 35% hunter. Also the squad in the Poacher Bust mission.
 - `mining_mobs/wolf.dm` — `/mob/living/basic/mining/wolf/alpha` miniboss (100 HP, lunge, 75% chance to drop the fang crusher trophy, which adds bleed). `wolf/random` has a 15% alpha roll; parallel `/wasteland` hierarchy.
 - `mining_mobs/hivelord.dm` — overrides upstream's legion AI controller so legions close and melee instead of only fleeing (a rounds 14/15 report). Adds the LRP "disfigured legion" (`legion/crystal`, shard-burst broods), wasteland legions, and the beach `crystal hivelord` (fixes an invisible-on-aggro icon state and slows its brood spam).
 - `mining_mobs/basilisk.dm` — wasteland magmawing watcher, and the LRP "forgotten watcher" (250 HP, ice gaze, diamond butcher drop).
@@ -52,11 +51,11 @@ Most upstream animals are now basic mobs, so despite the folder name, most files
 - `voidcrew/modules/mob/living/basic/demon.dm` — feral demons for ruin maps
 - `voidcrew/modules/mob/living/basic/hoarfrost/` — hoarfrost matriarch: mob, abilities, AI rotation, floor objects, loot
 - `voidcrew/modules/mob/living/simple_animal/friendly/` — beach fauna faction tags; `sea_crystal.dm` spawner and item
-- `voidcrew/modules/mob/living/simple_animal/hostile/` — hostile biome fauna; substantive files are `wasteland/hermits.dm`, `mining_mobs/wolf.dm`, `mining_mobs/hivelord.dm`, `mining_mobs/basilisk.dm`, `mining_mobs/polarbear.dm`, `mining_mobs/ice_demon.dm`, `gorilla.dm`, `beachcarp.dm`
+- `voidcrew/modules/mob/living/simple_animal/hostile/` — hostile biome fauna; substantive files are `mining_mobs/wolf.dm`, `mining_mobs/hivelord.dm`, `mining_mobs/basilisk.dm`, `mining_mobs/polarbear.dm`, `mining_mobs/ice_demon.dm`, `gorilla.dm`, `beachcarp.dm`
 - `voidcrew/modules/mob/living/simple_animal/slime/slime.dm` — rabid beach slime
 - `voidcrew/modules/mob/living/simple_animal/corpse.dm` — SolGov corpse presets
 - `voidcrew/_DEFINES/mobfactions.dm` — `FACTION_WASTELAND`, `FACTION_BEACH`, `FACTION_CRYSTAL`, `FACTION_PIRATE`, `FACTION_IRS`
-- `code/modules/unit_tests/simple_animal_freeze.dm` — upstream freeze list; the voidcrew simple_animal types (hermits, primordial demon, warbear) are registered there
+- `code/modules/unit_tests/simple_animal_freeze.dm` — upstream freeze list; the voidcrew simple_animal types (primordial demon, warbear) are registered there
 
 ## Related systems
 
@@ -73,7 +72,7 @@ Most upstream animals are now basic mobs, so despite the folder name, most files
 - Status: `wip` — the hoarfrost matriarch and LRP ports are new in the 2026-09-07 merge and have no recorded playtest. TODO: needs human input on matriarch playtest results.
 - [ ] `gorilla.dm` (`"jungle"`, `"beach"`), `slime.dm` (`"neutral"`, `"beach"`) and `hermits.dm` (`"hermit"`, `"wasteland"`) use literal faction strings instead of the `FACTION_*` defines.
 - [ ] The `simple_animal/` folder name no longer matches its contents; most types are basic mobs now.
-- [ ] Hermits, the primordial demon and the polar warbear are still `simple_animal` types. They must stay in the upstream `simple_animal_freeze` list until converted to basic mobs.
+- [ ] The primordial demon and the polar warbear are still `simple_animal` types (hermits became human NPCs in phase C). They must stay in the upstream `simple_animal_freeze` list until converted to basic mobs.
 - Last meaningful change: 2026-09-08 (feral demon heart drop removed)
 
 ## Ideas / future work

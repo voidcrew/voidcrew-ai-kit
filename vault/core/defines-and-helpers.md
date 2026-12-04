@@ -27,7 +27,7 @@ Each file is named after the feature that owns it. Grouped by area:
 **Overmap, sites and map packing**
 
 - `overmap.dm` — overmap size and z (`OVERMAP_SIZE` 51, `OVERMAP_Z_LEVEL` 1), ship states (`OVERMAP_SHIP_IDLE/FLYING/ACTING/DOCKING/UNDOCKING`), ship view range, crew application and command election timers, the derelict lifecycle clocks (`SHIP_CREWLESS_ABANDON_TIME`, `SHIP_DERELICT_DESPAWN_TIME`, `SHIP_SITE_DEAD_UNDOCK_TIME`), hull integrity states and hysteresis bands, space ruin counts, asteroid field generation, parallax themes, electrical storm charging, the worldgen queue no-wait flag and the lighting settle wait.
-- `overmap_zones.dm` — the three zone bands (`ZONE_GREEN/YELLOW/RED`), their names, colours and descriptions, the weapon, interdiction and forced-docking macros, and per-zone planet scaling: weather timing, fauna density, spawner and anomaly budgets, ore multipliers.
+- `overmap_zones.dm` — the three zone bands (`ZONE_GREEN/YELLOW/RED`), their names, colours and descriptions, the weapon, interdiction and forced-docking macros, and per-zone planet scaling: weather timing, fauna density, spawner budgets and anomaly chances, ore multipliers.
 - `planet_defines.dm` — site signals (`COMSIG_VOIDCREW_PLANET_LOADED`, `COMSIG_VOIDCREW_RUIN_UNLOADING`, `COMSIG_VOIDCREW_SITE_LOAD_FINISHED`), `PLANET_MIN_SIZE` (123), the map-slot lattice (`MAP_SLOT_*`, four 123x123 slots per z-level), tenant classes (`MAP_TENANT_CLASS_FLAT/OUTPOST/SOLO/PLANET`), ruin placement gates inside a slot, planet cleanup timers, capacity retry timers, and the `PLANETARY_ATMOS_SHARED_MIX` switch.
 - `maps.dm` — biome humidity and temperature keys used by planet tables, `ZTRAIT_*_RUINS` traits for beach, jungle, wasteland and reebe, and `ZTRAIT_RADSTORM` for red-band planets.
 - `shuttles.dm` — reserve dock sizes (`RESERVE_DOCK_MAX_SIZE_LONG` 56, `_SHORT` 40, `RESERVE_DOCK_DEFAULT_PADDING` 3), bluespace jump states, and the cargo shuttle state machine and stall timers.
@@ -46,7 +46,7 @@ Each file is named after the feature that owns it. Grouped by area:
 **Economy and content**
 
 - `missions.dm` — mission signals, difficulty levels, board size, refresh and expiry timers, the unarmed-ship green bias, research-point pay bands, retarget and field-spawn limits, and the wave themes table.
-- `trade.dm` — trader outpost embargo and aggression strikes, hangar berths and elevator, blueprint tiers, shop shelf kinds, trader favor tiers and discounts, contract pay bands, voucher value, restock interval, and trader speech line categories.
+- `trade.dm` — trader outpost embargo and aggression strikes, hangar berths and elevator, blueprint tiers, shop shelf kinds, crew reputation steps and gains, contract pay bands, voucher value, restock interval, and trader speech line categories.
 - `player_outposts.dm` — outpost deed costs, shell size, adverts, docking modes, the yellow-zone siege switch, and the outpost shield generator.
 - `loot.dm` — `TRAIT_NO_REPLICATE`, loot tiers, per-zone draw counts and tier odds, and the flat abandoned-crate profile.
 - `drug_smuggling.dm`, `contested_cache.dm`, `antag_ruins.dm` (Vestiges and ascension), `colosseum.dm`, `lich.dm`, `dynamic_events.dm`, `cyberware.dm` — one file per feature, holding its schedule, timers and tuning.
@@ -88,7 +88,7 @@ Each file is named after the feature that owns it. Grouped by area:
 - [[modules/ship_combat]] — almost the only reader of `ship_combat.dm`.
 - [[modules/electronic_warfare]] — reads the `EW_*` block in `ship_combat.dm`.
 - [[modules/missions]] — uses `MISSION_*` and `COMSIG_MISSION_*`.
-- [[modules/trade]] — trader outposts, favor, contracts and embargoes are tuned in `trade.dm`. Outpost turrets (`modules/trade/outpost_security.dm`) use `is_hostile_creature()`.
+- [[modules/trade]] — trader outposts, crew reputation, contracts and embargoes are tuned in `trade.dm`. Outpost turrets (`modules/trade/outpost_security.dm`) use `is_hostile_creature()`.
 - [[modules/player_outposts]] — deeds, docking modes and shields come from `player_outposts.dm`.
 - [[modules/loot]] — zone cache tiers and odds come from `loot.dm`.
 - [[modules/colosseum]], [[modules/lich]], [[modules/drug_smuggling]], [[modules/cyberware]], [[modules/dynamic_events]] — each has its own define file here.

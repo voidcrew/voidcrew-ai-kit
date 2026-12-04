@@ -7,6 +7,14 @@ type: design
 > [!note] Snapshot
 > Notes below that call work uncommitted or unbuilt are out of date: it shipped to master in #123 (2026-09-07). Current behaviour: [[modules/shuttle]], [[modules/overmap]].
 
+> [!warning] Cargo gas exports (2026-10-18, balance PR #488)
+> On master, tg's canister export (`code/modules/cargo/exports/large_objects.dm`) pays for 14 exotic gases at
+> `base_value/0.00033 × (1−e^(−0.00033×moles))` each. The cap is per gas per canister, so splitting gas across
+> cheap canisters beats it, nebula scoops never deplete, and an antinoblium seed turns any gas into ~21k a can.
+> #488 overrides it in `voidcrew/edits/modules/cargo/exports/large_objects.dm`: cargo and outpost freight pay the
+> empty shell only. Gas still pays through Vex's tank buybacks and Gas Harvest contracts. A gas market (shared,
+> falling prices like the materials market) and rarer exotic nebulas are planned for the gas overhaul.
+
 # Gas economy — nebulas & extraction
 
 > [!done] Implemented 2026-07-18 (uncommitted)

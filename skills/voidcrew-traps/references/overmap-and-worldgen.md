@@ -105,12 +105,16 @@ last tenant's traits. Clear value traits such as `ZTRAIT_BASETURF` with
 Where: `voidcrew/datums/map_zones.dm` (`set_trait`),
 `code/modules/mapping/space_management/traits.dm` (`level_trait`).
 
-### A turf reservation larger than 222 tiles per side is refused
+### A turf reservation larger than 230 tiles per side is refused
 
-The ceiling is `world.maxx - 2 * SHUTTLE_TRANSIT_BORDER - 1` per axis.
-`request_turf_block_reservation()` refuses anything larger with a `log_mapping` line (before
-that guard, each attempt leaked a whole z-level). The player only sees "Failed to load the
-location.", which is `to_chat` and never logged, so check the requested size first.
+The ceiling is `world.maxx - 2 * SHUTTLE_TRANSIT_BORDER - 1` per axis: `SHUTTLE_TRANSIT_BORDER`
+is 12 (`code/__DEFINES/shuttles.dm`) and `world.maxx`/`world.maxy` are 255, so 230x230, not the
+222x222 this page used to say. `world.maxx` grew to 255 with the one-level player-outpost
+rework (2026-09-28), which needed the room for its 255x255 level layout (see "A player outpost
+is exactly one level" below). Re-check the live defines before citing a number here again;
+they can move. `request_turf_block_reservation()` refuses anything larger with a `log_mapping`
+line (before that guard, each attempt leaked a whole z-level). The player only sees "Failed to
+load the location.", which is `to_chat` and never logged, so check the requested size first.
 
 Where: `voidcrew/mapping/_mapping.dm` (`reservation_can_ever_fit`),
 `code/controllers/subsystem/mapping.dm` (`request_turf_block_reservation`).
@@ -208,3 +212,45 @@ found" and returns nothing. Use another placement method, for example dart-throw
 performs about the same at planet sizes.
 
 Where: `code/__DEFINES/rust_g.dm`, `dependencies.sh` (`RUST_G_VERSION`).
+
+### A player outpost is exactly one level
+
+A founded player outpost owns exactly one z-level (`MAP_TENANT_CLASS_OUTPOST`, a whole-level
+slot per "A z-level is not a site" above) and never asks for ground anywhere else. Everything
+besides the build-out habitat — up to four docking berths, the ship bay, the shipyard (where a
+checkpoint rebuild or a bought ship's hidden hull copy loads), and the freight ferry's parking
+pen — is a fixed rectangle on that same level (`outpost_level_layout()`), not a turf
+reservation and not another z-level. Never give an outpost feature its own reservation or mint
+it a level: add a rectangle to the layout and a `/datum/outpost_zone` for it instead. A zone is
+claimed, released and wiped asynchronously (`wipe_turfs()`) rather than reserved through
+`SSmapping`; a zone wipe force-deletes any docking port still standing in it unless it is a
+visiting hull's own port (`is_encounter_visiting_hull()`), so a stray port left by a crash would
+otherwise survive a wipe and get adopted by the next thing that loads there.
+
+The level layout eats into `world.maxx`/`world.maxy` (255, up from an earlier smaller size) and
+the reservation ceiling (see above); if you bump either again for an unrelated reason, recheck
+this layout still fits. Zones sit outside `NOTELEPORT` walling: everything past the habitat's
+build region (including the gutters between zones) is `/area/voidcrew/outpost_vacant`, so a
+zone about to load is guaranteed empty. A same-level teleport that crosses between a zone and
+anything else on that level is refused (`outpost_zone_teleport_refused()` in
+`voidcrew/modules/player_outposts/outpost_level_layout.dm`, hooked from
+`code/datums/helper_datums/teleport.dm`) — added after an abuse review found a bluespace
+crystal or imprecise teleport at the habitat's edge could otherwise land a visitor in a
+docked ship, the hidden shipyard copy, or the waiting ferry, none of which used to be
+reachable when they lived on other levels. Cross-*level* teleports (a quantum pad on a ship
+docked in a berth, taking its crew home from a planet) are not judged by this rule.
+
+Berths now share the outpost's whole level (there is no separate berth level any more), so
+`SSmobs.clients_by_zlevel[outpost_z]` includes visitors sitting in a berthed ship, not just
+people in the habitat — code that used to treat "someone on this z" as "someone in the
+habitat" (prison containment checks already accounted for this; anything new scanning the
+outpost's z-level should too). Voidcrew fork defines are not visible to unit tests (they run
+before the fork's defines are included), so tests that need one of the `OUTPOST_LEVEL_*`
+sizes use a literal value with a comment naming the define, rather than the define itself.
+
+Where: `voidcrew/modules/player_outposts/outpost_level_layout.dm` (layout, zones, teleport
+guard), `voidcrew/_DEFINES/player_outposts.dm` (`OUTPOST_LEVEL_*` sizes),
+`voidcrew/modules/player_outposts/outpost_checkpoint_construction.dm`,
+`outpost_ship_orders.dm` (yard zone loader), `voidcrew/modules/cargo/shipping/cargo_shuttle.dm`,
+`voidcrew/modules/player_outposts/outpost_freight.dm` (pen zone parking),
+`code/datums/helper_datums/teleport.dm` (VOIDCREW EDIT).

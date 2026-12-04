@@ -79,7 +79,7 @@ The weapons console has `linked_pod_tubes`, a `launch_pod` action in the targeti
 ## Status & known issues
 
 - Status: stable. TODO: needs human input on whether assault-pod boarding has been playtested live.
-- [ ] Nothing registers for `COMSIG_SHIP_BOARDED`, so a player pod landing on an NPC hull provokes no special reaction beyond the mobs already aboard.
+- [ ] On `master` nothing registers for `COMSIG_SHIP_BOARDED`, so a player pod landing on an NPC hull provokes no special reaction beyond the mobs already aboard. Branch `feature/pirate-raider-ai` puts the hull's crew on alert on it (see [[modules/npc_ships]]).
 - [ ] Nothing stops a crew boarding a hull they cannot then leave: the pod is one-shot and the hole is behind them.
 - Last meaningful change: 2026-09-07 (on-demand ship lookup, footprint landing gate and dense-turf refusal landed in #123)
 

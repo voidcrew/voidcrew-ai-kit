@@ -2,8 +2,8 @@
 
 This repo is the Voidcrew AI kit: rules, skills, docs and tools that set up AI coding
 agents for the Voidcrew game codebase (a /tg/station fork, public at
-`voidcrew/Voidcrew`). The kit itself is private and is shared with Voidcrew
-developers. `README.md` is the guide for people; read it to see how the parts fit.
+`voidcrew/Voidcrew`). The kit is public (AGPL-3.0, see `LICENSE`) and is meant for
+anyone developing for Voidcrew. `README.md` is the guide for people; read it to see how the parts fit.
 
 You are editing the kit, not the game. The game checkout is a separate repo. When you
 need to check a claim, read the game code there, but do not change the game from here.

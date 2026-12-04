@@ -43,15 +43,27 @@ Where: `tools/run_unit_tests_local.sh`, `tools/instance_census/*.sh`.
 `kill -0 <pid>` in Git Bash only sees processes started from MSYS. A process launched natively (PowerShell `Start-Process`, detached executables) looks dead immediately, so a `while kill -0 $PID` monitor exits at once. Check with `tasklist //FI "PID eq <pid>" | grep -q <pid>` (double slash so MSYS leaves the flag alone). Python block-buffers stdout redirected to a file, so an empty log plus "exited" usually means "still running, nothing flushed". Judge completion by the artifacts' modification times.
 Where: n/a (Windows shell behaviour).
 
+### Removing junctions from Git Bash: a failed step can go unnoticed
+`cmd //c "rmdir \"$path\""` fails with "The filename, directory name, or volume label syntax is incorrect" and removes nothing; `cmd //c rmdir "$path"` works and leaves the target intact. Don't rely on `set -e` to stop before the delete either: a script run through the agent Bash tool carries on after a failed command (`set -e; false; echo x` prints `x`). A guard has to exit by itself: `[ "$left" = 0 ] || exit 1`. A worktree's `tgui/node_modules` holds 8 junctions after a tgui build, each pointing into that same worktree's `tgui/packages`; test-world junctions point at real source trees, so a miss there can delete someone else's files.
+Where: n/a (Windows shell behaviour).
+
 ### Give every scratch build and test world a unique name, port and PID
 Agents following the same recipe collide: two compiles of the same copied `.dme` lock each other's `.rsc`, one agent's cleanup deletes the other's file, and killing Dream Daemon by process name stops another agent's world. Use a session-specific name for copied `.dme` files (ending in `_check.dme`, which is gitignored), a port you checked is free, and kill only the PID you started. See `testing-and-builds.md`.
 Where: `.gitignore`.
+
+### Rebasing a branch with merges drops changes made by hand in those merges
+`git rebase --rebase-merges` re-runs each merge. If a merge's conflicted files have the same two inputs as before, reuse the original merge's version of the file (`git show <orig-merge>:<path>`). Changes made by hand inside an original merge in files that did not conflict are lost silently. A balance-branch merge had removed a duplicate `var` declaration, and the rebase put it back. Merges also kept `tgstation.dme` includes that a later merge had deliberately dropped. After any rebase, compare the result with `git merge-tree --write-tree <new base> <old tip>`. Every difference apart from conflict resolutions is a lost change. Keep the old tip on a backup branch until the comparison is clean.
+Where: n/a (git behaviour).
 
 ## Delegating to sub-agents
 
 ### Keep the orchestrator for integration, and give workers tight briefs
 On a large, multi-part build, the main session's context is the scarce resource. Let it write self-contained briefs (the relevant plan section, verified file paths so the worker does not re-explore, a scope and an explicit don't-touch list), review the diffs, run compiles, and make the edits that everyone would otherwise fight over: `tgstation.dme`, `_unit_tests.dm` includes, and small changes to shared modules. Split parallel work by code area. Run work that writes the same binary file in sequence, never in parallel: several agents writing one `.dmi` sheet will clobber each other. For follow-up passes, resume the same worker with its context instead of starting a fresh one.
 Where: n/a.
+
+### Keep copies of the game tree out of the folder the editor has open
+Workers that need a private copy of the game (a pinned fixture, a world run directory, a scratch build) must put it outside the checkout a developer has open in their editor, not under its ignored `data/` folder. Editor language servers do not all follow `.gitignore`: with dozens of game copies under `data/`, the Biome language server (the checkout's `biome.json` includes `**`) scanned every one and grew past 6 GB, and the file watcher and Python indexer followed. Give workers a scratch root beside the checkout, have them delete their copies when they finish, and keep only reports, logs and small receipts under `data/`.
+Where: `biome.json` (`files.includes`), a private `.vscode/settings.json` (`files.watcherExclude`, `search.exclude`, `python.analysis.exclude`).
 
 ### Treat a worker's "verified against the codebase" as roughly nine-tenths true
 Workers reliably get symbol names right, because the compiler checks them. The misses cluster in the semantic layer the compiler cannot see: which signal fires on which path, argument shapes, activation paths, units. Review generated DM against `reviewing-generated-dm.md`, and grep signal argument lists and activation paths yourself.

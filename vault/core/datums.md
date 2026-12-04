@@ -52,7 +52,7 @@ Commit history says an external editor (the Voidworks "Planet Workshop") reads a
 
 `populate_terrain()` places flora, features and fauna on generated open ground:
 
-- Zone danger scaling is decided once per planet from its zone band. Yellow and red raise mob chance (x1.3 / x1.6) and upgrade some rolls to the biome's `dangerous_mob_spawn_list` (20% / 40%). The structure-spawner budget is 3 / 5 / 8 and the anomaly budget 0 / 2 / 3 for green / yellow / red. Green planets get no megafauna.
+- Zone danger scaling is decided once per planet from its zone band. Yellow and red raise mob chance (x1.3 / x1.6) and upgrade some rolls to the biome's `dangerous_mob_spawn_list` (20% / 40%). The structure-spawner budget is 3 / 5 / 8 and each planet has a 5 / 15 / 25% chance of one anomaly (`ZONE_PLANET_ANOMALY_CHANCE_*`) for green / yellow / red. Green planets get no megafauna.
 - Ordinary fauna is not spawned. The turf and rolled type go to `SSplanet_mobs.register_spawn_turf()` (see [[core/controllers]]).
 - Structure spawners and megafauna are banked as candidates, then placed after the pass: spawners by budget and `ZONE_PLANET_SPAWNER_SPACING` (24), at most one megafauna per planet. Neither may land on `NO_RUINS` ground, which covers the landing strip.
 - Ladders are never placed, since there is no level below.
@@ -63,7 +63,7 @@ Commit history says an external editor (the Voidworks "Planet Workshop") reads a
 
 ### Planet anomalies (`mapgen/planet_anomalies.dm`)
 
-`GLOB.voidcrew_planet_anomalies` is the weighted table the generator seeds from: flux, grav, hallucination and bluespace `/planetary` subtypes. All are `immortal` and `move_chance = 0`, so they stay where generated and never detonate. These are the only naturally spawning anomalies; the ship-scoped anomaly events in [[modules/dynamic_events]] are admin-only.
+`GLOB.voidcrew_planet_anomalies` is the weighted table the generator seeds from: all nine types as `/planetary` subtypes. Flux, grav, hallucination and pyro weigh 25; bioscrambler, ectoplasm and dimensional 12; bluespace and vortex 5. They are `immortal` (never time out or detonate) but otherwise keep stock behaviour: they wander, vortex eats, dimensional rewrites turfs. `/datum/component/anomaly_site_leash` keeps each one inside its site (planet area minus the landing strip, or a derelict's template area), off ships, the cordon, space and other z-levels. The planetary pyro releases no gas: it fires short visual flame jets that ignite mobs in them or next to it, so it never touches planet atmos. Hallucination decoys are off. The same subtypes are used by Boffin's anomaly charts (see [[modules/trade]]). These are the only naturally spawning anomalies; the ship-scoped anomaly events in [[modules/dynamic_events]] are admin-only.
 
 ### Map zones, space levels and footprints (`map_zones.dm`, `map_footprint.dm`)
 

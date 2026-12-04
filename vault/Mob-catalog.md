@@ -54,25 +54,24 @@ Defined in `voidcrew/modules/mob/living/simple_animal/`. Spawn via grass / dense
 | Mob | Type | Icon : state | Where |
 |---|---|---|---|
 | Brown bear — 70 HP, dual beach/wasteland faction | `/mob/living/basic/bear/cave` | `animal.dmi` : `brownbear` | beach caves; also the "cave den" spawner mob (`voidcrew/objects/structures/spawner.dm:6`) in wasteland biomes |
-| Pirate Swashbuckler / Gunner — e-sword melee / laser burst | `/mob/living/basic/trooper/pirate/{melee,ranged}/beach` | `icons/mob/simple/simple_human.dmi` : none — dynamic appearance from pirate corpse-spawner outfit | "oak barrel" spawner (`spawner.dm:106`) in beach grass/cove biomes |
-| Boat pirates — space/atmos-proof | `.../beach/boat` (melee + ranged) | `voidcrew/icons/mob/boat_pirates.dmi` : none — dynamic appearance | ocean dangerous / deep ocean |
+| Pirate Swashbuckler / Gunner — e-cutlass / laser gun, human NPCs since phase C | `/mob/living/carbon/human/npc/ruin/trooper/pirate/beach` (+`/gunner`) | real human in the tg pirate costume ([[modules/human_npcs]]) | "oak barrel" spawner (`spawner.dm`) in beach grass/cove biomes; the deep-ocean biome lists (the old boat pirates) |
 | Gorilla | `/mob/living/basic/gorilla/beach` | `icons/mob/simple/gorilla.dmi` : `crawling` (inherited) | **jungle (Tropical) planet**, jungle + dense biomes |
 
 ---
 
 ## Wasteland ("Apocalyptic") planet fauna
 
-### Hermits — fully custom voidcrew mobs
+### Hermits — human NPCs since phase C
 
-`voidcrew/modules/mob/living/simple_animal/hostile/wasteland/hermits.dm`. All use `voidcrew/icons/mob/simple_human.dmi` and drop lootable corpses on death (`voidcrew/modules/mob_spawn/corpses/wasteland_corpses.dm`).
+`voidcrew/modules/human_npcs/ruins/ruin_npc_hermits.dm` (2026-11-08; the simple mobs below are deleted). Real humans in the hermit outfits (`voidcrew/modules/mob_spawn/corpses/wasteland_corpses.dm`) with a real .38 revolver or WT-550; their clothes are locked gear and drop nothing (D3). Placed in ruins by `/obj/effect/spawner/human_npc/ruin/hermit/...`.
 
 | Mob | Type | Icon : state | Where |
 |---|---|---|---|
-| Hermit Wanderer — radiation-twisted miner, rambles | `/mob/living/simple_animal/hostile/asteroid/hermit/survivor` | `simple_human.dmi` : `survivor_base` | wasteland ruin maps (onlyaspoonful, crash_bar, camp_saloon, camp_drugstore, camp_adobe) |
-| Hermit Hunter — rifle, keeps distance | `.../hermit/ranged/hunter` | : `survivor_hunter` | wasteland + nuclear biomes, several ruins |
-| Hermit Soldier — fast SMG bursts | `.../hermit/ranged/gunslinger` | : `survivor_gunslinger` | wasteland + nuclear biomes, ruins |
+| Hermit Wanderer — fists in green, a knife deeper | `/mob/living/carbon/human/npc/ruin/hermit` | human | wasteland ruin maps (onlyaspoonful, crash_bar, camp_saloon, camp_drugstore, camp_adobe) |
+| Hermit Hunter — .38 revolver, speedloaders | `.../ruin/hermit/hunter` | human | wasteland + nuclear biomes, several ruins |
+| Hermit Soldier — WT-550, spare magazines | `.../ruin/hermit/gunslinger` | human | wasteland + nuclear biomes, ruins |
 
-Base types (`hermit`, `hermit/ranged`, `hermit/survivor/random`) are parents/helpers, not spawned directly.
+The old `hermit/survivor/random` roller had no users and is gone.
 
 ### Mining-style mobs (inherited tg sprites)
 

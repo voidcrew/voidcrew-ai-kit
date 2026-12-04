@@ -69,7 +69,7 @@ Admin tools: the "Vestige:" debug verbs in `voidcrew/modules/admin/feature_testi
 - `voidcrew/modules/antag_ruins/boon.dm` — boon base types and upgrade handling
 - `voidcrew/modules/antag_ruins/theme_*.dm` — the 14 themes
 - `voidcrew/modules/antag_ruins/ascension.dm` — capstone offers, gate, run lifecycle, arena templates
-- `voidcrew/modules/antag_ruins/ascension_oracle.dm`, `ascension_mutant.dm`, `ascension_mech.dm` — the three bosses and capstones
+- `voidcrew/modules/antag_ruins/ascension_oracle.dm`, `ascension_mutant.dm`, `ascension_mech.dm` — the three bosses and capstones. Machine Communion's hacks live in `voidcrew/modules/quickhacks/` since 2026-11-08, shared with the cyberdecks ([[modules/cyberware]]); the boon carries its own kit, `/datum/quickhack_kit/communion`.
 - `voidcrew/modules/antag_ruins/icons/` — vestige, oracle, mutant and warframe sprites
 - `voidcrew/_DEFINES/antag_ruins.dm` — spawn schedule, reward choices, ascension timings, offering candle count
 - `voidcrew/datums/ruins/antag_space.dm` — per-theme ruin templates and patron names

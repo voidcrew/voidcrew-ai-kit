@@ -28,6 +28,8 @@ Three cooperating datum families under `voidcrew/modules/missions/`:
 
 **Board generation** (`SSmissions`, `code/controllers/subsystem/missions.dm`, every 30 seconds): fills each player ship's board to `DEFAULT_AVAILABLE_MISSIONS` (5) from weighted types, respecting `mission_limit`. NPC ships are skipped. Unaccepted offers expire after `MISSION_BOARD_EXPIRY` (20 minutes). One slot is always a valid **green-zone exploration** offer (`ensure_safe_exploration_offer()`). Ships without ship-combat research get each offer biased toward green space with `MISSION_UNARMED_GREEN_BIAS_PROB` (70%).
 
+**Reputation** (on `feature/balance`, details in [[modules/trade]]): `prepare_work_receipt()` gives every job one receipt, fixed to its zone (`get_work_band()`) before it can be accepted, and `claim_work_receipt()` pays the accepting crew once, before anything can yield. Failed, expired and abandoned jobs pay nothing. Pay is 1 / 2 / 3 by difficulty, except that a type with `safe_work = TRUE` always pays 1 without changing its money or its difficulty. Safe: `outpost_supply` (with `angler` and `cook`), `outpost_courier`, `delivery`, `gas_harvest`, `research/telemetry`, `survey`, `exploration`. Not safe: `field_expedition`, `prospect_stake`, `recovery` and `recovery/outpost` (salvage), `recovery/kill`, `recovery/survey`, `recovery/extraction`, `rescue`, `suppression`, `big_game_hunt`, `live_capture`, `poacher_bust`, `research/containment`, `research/core_sample`, `drug_run`. `/datum/unit_test/voidcrew_zone_missions/safe_work` makes a new type pick a side. `reserve_top_band_offers()` keeps 3 of the 5 console offers on targeted work in the highest band the crew may work in.
+
 **Arrival** (`objectives/travel.dm`): `goto_coords` watches `COMSIG_MOVABLE_MOVED` on the ship token (since 2026-09-08), so arrival fires field objectives and GPS beacons even when a ship coasts or autopilots in without a fresh burn.
 
 ## Mission catalog
@@ -37,7 +39,7 @@ Three cooperating datum families under `voidcrew/modules/missions/`:
 - `delivery` (commodity ask), `survey` (console scans; still pays guns at medium/hard), `exploration` (fly to coords).
 - `recovery`, `recovery/kill`, `recovery/survey` (pylons), `recovery/extraction` (alarm unbolt).
 - `gas_harvest` (tank of nebula gas, polls `GLOB.nebula_events` so it never asks for unscoopable gas; exotics pay a voucher).
-- `suppression` (confirmed pirate kills in yellow/red; attribution = last-attacker ckey or living crew within 9 tiles).
+- `suppression` (confirmed pirate kills in yellow/red; attribution = last-attacker ckey or living crew within 9 tiles). Counts basic faction pirates and any human NPC with `FACTION_PIRATE`, each body once (`counted_kills`).
 - `field_expedition` (recovery on a planet; pickup can trip a wildlife ambush).
 - `rescue` (escort a follow-AI survivor out of a ruin to the pad alive; unharmed pays double).
 - `prospect_stake` (deploy a claim beacon aboard at yellow/red coords, survive an 8-minute Wideband-announced defend clock, deliver the printed deed; red can pay a ship-part prize crate).
@@ -45,7 +47,7 @@ Three cooperating datum families under `voidcrew/modules/missions/`:
 - **Planet hunts** (added after 2026-08-01; each only offered for planet types on the overmap this round, all `MISSION_QUEST_LOST_FAIL`, `mission_limit = 1`):
   - `big_game_hunt` — stake a dispensed lure, kill the named apex beast it draws out, deliver its trophy. Per-planet tables; elites are the ceiling, never megafauna.
   - `live_capture` — find a survey-marked specimen, wear it below 30% health without killing it, seal it in the capture crate (stasis, AI paused, no self-escape), deliver it alive.
-  - `poacher_bust` — a poacher camp spawns when the planet loads; wipe the named hermit squad and deliver the evidence cache.
+  - `poacher_bust` — a poacher camp spawns when the planet loads; wipe the named hermit squad (human NPCs, queued a body a tick, dressed for the cold on ice) and deliver the evidence cache. Kill contracts (`recovery/kill`) likewise queue their human faction-pirate target and guards ([[modules/human_npcs]]).
 
 **Outpost contracts** (weight 0, posted by traders, in the trade module): `outpost_supply`, plus `outpost_supply/angler` (fish asks, weight-gated) and `outpost_supply/cook` (player-cooked dishes at a minimum complexity; outpost-kitchen and factory food refused), both from the general outpost's `extra_offer_mix`; `recovery/outpost`, `recovery/kill/outpost`, `outpost_courier` (the pod is the quest atom; destruction = instant fail; seals only release at the destination trader).
 

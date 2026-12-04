@@ -42,6 +42,10 @@ Where: `code/game/atom/atom_defense.dm`, `code/datums/armor/_atom_armor.dm`, `co
 `RegisterSignal()` on a signal the datum already listens to prints "... overridden. Use override = TRUE to suppress this warning" as a `stack_trace` and swaps in the new proc. In a unit test that is a failure. Inside a `try` block, such as a map load, it aborts the whole load. Any path that can run twice (start a scan, enter a mode, open a map) must register once in `Initialize()`, unregister on both completion and cancel, or pass `override = TRUE`.
 Where: `code/datums/signals.dm`.
 
+### A broad `Initialize` hook that registers a mob on itself collides with that mob's own handlers
+The limit is one handler per signal per listener, and `RegisterSignal(src, ...)` makes the mob the listener. A hook added to every `/mob/living` that way replaces, or is replaced by, any handler a subtype registers on itself for the same signal. A blood-spray hook on `COMSIG_MOB_AFTER_APPLY_DAMAGE` silently broke the mafia don's and the prison's damage handlers. Put cross-cutting hooks on an element or component, so the listener is that datum.
+Where: `voidcrew/modules/hyperviolence/blood/blood_spray.dm` (`/datum/element/hv_blood_hooks`).
+
 ### Unregister from the object you registered on, not from a fresh lookup
 A cancel path that calls `UnregisterSignal(get_current_target(), ...)` targets whatever the lookup returns now, which may be null or a different object. The real registration leaks and the unregister runtimes. Store the registered-on object in a var and unregister from that.
 Where: any handler registered on a looked-up object.
@@ -60,6 +64,34 @@ Where: `code/modules/mob/living/living.dm`, `code/game/atoms_movable.dm`.
 Some basic mobs are built for players or wizard summons and have `ai_controller = null`, for example `/mob/living/basic/demon`. A copy placed in a ruin stands still while players loot around it. Before placing a mob, check that its type sets an `ai_controller`. For demons use the `/feral` subtypes.
 Where: `code/modules/mob/living/basic/space_fauna/demon/demon.dm`, `voidcrew/modules/mob/living/basic/demon.dm`.
 
+### Cancelling `COMSIG_LIVING_LIFE` does not stop a carbon's Life()
+Carbon and human `Life()` run organs, wounds, temperature, the heart and the liver around the parent call, so returning `COMPONENT_LIVING_CANCEL_LIFE_PROCESSING` still leaves most of the cost: dormant AI humans measured 3.7 ms/s per 100 that way. Guard `Life()` on the NPC's own type and return before `..()` (0.14 ms/s per 100).
+Where: `code/modules/mob/living/carbon/life.dm`, `code/modules/mob/living/carbon/human/life.dm`.
+
+### Stock AI target finding only sees 5 tiles
+`find_potential_targets` doesn't pass a range to `can_see()`, so it uses that proc's default of 5, not the 9 the controller advertises. Pass the range when a mob must spot targets further off.
+Where: `code/datums/ai/basic_mobs/basic_ai_behaviors/targeting.dm`.
+
+### Trooper gunners stall in crowds and shoot at deleted targets
+The trooper friendly-fire check means only the front rank of a packed group fires. A burst's delayed shot fires after its target died and was deleted, throwing a runtime (`projectile.dm:796`, nine in one 25-a-side fight).
+Where: `code/modules/mob/living/basic/trooper/`, `code/modules/projectiles/projectile.dm`.
+
+### Basic mob AI sleeps with no player within 10 tiles
+`should_idle()` switches a controller to `AI_STATUS_IDLE` whenever no client mob is in its spatial-grid cells (`interesting_dist`, 10 tiles). An idle controller runs only its `idle_behavior`, so a guard on the far side of a ship never notices a fight on the other side. To keep a group awake through a fight, set `controller.can_idle = FALSE` and call `reset_ai_status()`. Set it back when the fight ends.
+Where: `code/datums/ai/_ai_controller.dm` (`should_idle`, `recalculate_idle`), `voidcrew/modules/npc_ships/code/pirate_crew.dm` (`wake`).
+
+### A cuffed mob's AI never runs, so `escape_captivity` never resists cuffs
+The basic controller's `get_able_to_run()` stops on any incapacitation except the ones `ai_traits` waives, and no AI trait waives `INCAPABLE_RESTRAINTS`. Handcuffs set it, so the AI turns off and tg's `escape_captivity` subtree, which exists to resist restraints, never plans. A cuffed player can still walk and resist. An AI human that should work at its cuffs needs a controller that ignores `INCAPABLE_RESTRAINTS` in `get_able_to_run()`; `escape_captivity` then queues the resist first and finishes planning, so nothing else acts while cuffed, and `PAUSE_DURING_DO_AFTER` holds it still through the breakout.
+Where: `code/datums/ai/basic_mobs/base_basic_controller.dm`, `code/datums/ai/basic_mobs/basic_subtrees/escape_captivity.dm`, `voidcrew/modules/human_npcs/human_npc_ai.dm`.
+
+### A point-blank shot lands inside `process_fire()`
+`fire_casing()` passes an adjacent target to the projectile's `fire()` as `direct_target`, and `fire()` calls `impact()` on it at once. So for an adjacent target the hit, the damage and any death have all happened by the time `process_fire()` returns, and a temporary change to the gun (such as `projectile_damage_multiplier`, read in `ready_proj()`) applies to that shot only. Later rounds of a burst fire on timers.
+Where: `code/modules/projectiles/ammunition/_firing.dm` (`throw_proj`, `ready_proj`), `code/modules/projectiles/projectile.dm` (`fire`), `voidcrew/modules/hyperviolence/overlays_exec/executions.dm`.
+
+### Stock melee and ranged attacks drop the target the moment line of sight breaks
+`basic_melee_attack` and `basic_ranged_attack` call `targeting_strategy.can_attack()`, which runs `can_see()`. When it fails, `finish_action()` clears the target key. A mob that loses sight of a player around a corner forgets them and goes back to idling. `attack_obstacle_in_path` melees any dense object on the straight-line step toward the target, so closed doors get smashed even when they would open. Troopers (`trooper_ai.dm`) also use `basic_avoidance` movement, which does no pathfinding. For NPCs that should pursue, use JPS movement, record the last-seen turf before the target is cleared (`COMSIG_AI_BLACKBOARD_KEY_PRECLEAR` is sent on the pawn), and walk there.
+Where: `code/datums/ai/basic_mobs/basic_ai_behaviors/basic_attacking.dm`, `code/datums/ai/basic_mobs/basic_subtrees/attack_obstacle_in_path.dm`, `code/modules/mob/living/basic/trooper/trooper_ai.dm`.
+
 ### Basic mobs on tg defaults die in about 40 seconds without air
 `unsuitable_atmos_damage` and `unsuitable_cold_damage` both default to 1. In vacuum the mob takes brute every Life tick and drops below `NPC_DEFAULT_MIN_TEMP` within a tick, so a 60 HP mob is dead in roughly 40 seconds. Nobody sees it in a quick test spawn. Any NPC that must still be standing when players arrive (objective, trader, survivor) sets `unsuitable_atmos_damage = 0`, `unsuitable_cold_damage = 0` and `unsuitable_heat_damage = 0`. Zero skips the atmos and temperature elements entirely; the temperature element needs both temperature vars at 0.
 Where: `code/modules/mob/living/basic/basic.dm` (`apply_atmos_requirements`, `apply_temperature_requirements`).
@@ -69,7 +101,7 @@ A `/mob/living/simple_animal/hostile` ranged mob with both `projectiletype` and 
 Where: `code/modules/mob/living/simple_animal/hostile/hostile.dm` (`Shoot`).
 
 ### Basic mob `speed` is a movement slowdown, not a legacy delay value
-On `/mob/living/basic`, `speed = 1` is ordinary pace. Old simple-animal or Shiptest values like 10 or 15 make a ported mob crawl. Retune speed when porting.
+On `/mob/living/basic`, `speed` is added on top of the config run delay every living mob already gets (`update_move_intent_slowdown()`, RUN_DELAY 1.5), so `speed = 0` is a running human and `speed = 2.5` a walking one; tg's move loop also rounds each step up to the next tick. Old simple-animal or Shiptest values like 10 or 15 make a ported mob crawl. Retune speed when porting.
 Where: `code/modules/mob/living/basic/basic.dm`.
 
 ### Reviving from inside a death signal re-kills the mob

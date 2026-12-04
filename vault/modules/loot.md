@@ -5,7 +5,7 @@ type: feature
 status: alpha
 category: economy-supply
 related: [Loot-economy, Loot-audit, Rare-loot-uniques, Progression, modules/overmap, modules/trade, modules/missions, modules/weapons_bench, modules/cyberware]
-last-touched: 2026-09-07
+last-touched: 2026-11-09
 ---
 
 # Loot
@@ -56,6 +56,8 @@ Unique odds compound over draws: a 3-weight unique tier in red reaches a unique 
 
 **The abandoned crate** (`abandoned_crate.dm`). tg's `/obj/structure/closet/crate/secure/loot` used to pay mostly gag items. Its `spawn_loot()` is overridden to roll `ABANDONED_CRATE_DRAWS_MIN/MAX` (5–7) draws at `ABANDONED_CRATE_ODDS` (common 45 / uncommon 35 / prime 20) through the same `roll_loot_draws()`, from three flat GLOB tables. It is deliberately not a zone cache and not a loot theme: one profile everywhere, no unique tier, ceiling below the themed caches. **The lock is what it charges instead of a zone**: loot only spawns from the correct-code branch of `attack_hand()`, and `boom()` dumps an empty crate, so blowing, cutting or emagging it pays nothing. Content identity is commercial freight (plasteel, medkits, surplus and civilian guns, clothing, any-class ship parts via `/obj/effect/spawner/random/ship_parts`, a loaded bluespace RPED at long odds), which keeps it off the armory theme's sec-issue ladder.
 
+**Gene injectors** (`gene_injectors.dm`, 2026-11). One permanent single-use injector per positive gene power, 50 in all, `/obj/item/dnainjector/loot/<power>`, spread across the nine themes by flavour (T1 powers common, T2 uncommon, T3 prime, game-warping ones such as Hulk, X-Ray, Telekinesis, Laser Eyes and the DNA-vault powers on the unique shelf, weights 1-3). Unlike stock tg injectors they check the target first (alive, has genes, species, health, head, conflicts, already has it) and stay unused if the gene would not take. All carry `TRAIT_NO_REPLICATE`. Bought syndicate caches strip `/obj/item/dnainjector` like guns and chrome. Supporting fixes: the seven DNA-vault mutations in `code/modules/station_goals/vault_mutation.dm` got an `if(!.) return` guard (a failed acquisition used to keep the buff), Laser Eyes costs major instability (`voidcrew/edits/datums/mutations/sight.dm`), and Shock Touch and the Mending Touch smite count as outpost PvP aggression (`modules/trade/outpost_security.dm`). Not loot: Clever (does nothing for a playable species), and the Ork, Wizardly and Superhuman hulks. Ratings sit in `tools/gear_catalog/ratings/medical.json` under "gene injectors". Placement and odds came from a design review kept outside the repo; nothing is playtested.
+
 **Loot guns** (`loot_guns.dm`). Unpinned `/unrestricted` variants of a few guns (Cybersun carbine, accelerator laser cannon, temperature gun) so ruin prizes can actually fire, and a clown-pin-free override of the armory contraband spawner. The pin economy elsewhere is unchanged.
 
 **Placement.** By mapping only. Roughly 250 voidcrew ruin maps carry caches and guard markers. The rumor-chart rare ruins (`_maps/voidcrew/RandomRuins/SpaceRuins/rare_*.dmm`) each carry themed caches, guards and a boss marker or hand-placed setpiece.
@@ -71,6 +73,7 @@ Unique odds compound over draws: a 3-weight unique tier in red reaches a unique 
 - `voidcrew/modules/loot/zone_mobs.dm` — base zone-scaled mob marker
 - `voidcrew/modules/loot/zone_resolution.dm` — `/datum/zone_resolver`
 - `voidcrew/modules/loot/abandoned_crate.dm` — freight tables and the deca-code crate's `spawn_loot()` override
+- `voidcrew/modules/loot/gene_injectors.dm` — loot gene injectors (checked, never wasted, no-replicate); tests in `voidcrew/modules/unit_tests/voidcrew_gene_injector_loot.dm`
 - `voidcrew/modules/loot/loot_guns.dm` — unpinned loot gun variants, contraband spawner override
 - `voidcrew/modules/admin/feature_testing.dm` — admin verbs "Loot: Spawn Zone Cache", "Loot: Preview Zone Tables", "Loot: Preview Abandoned Crate", "Loot: Spawn All Uniques"
 - `code/modules/unit_tests/voidcrew_loot.dm` — table hygiene (no empty tiers, no duplicates across tiers, valid SKUs), reachability (authored content must be mapped, sold or spawned), every cache needs a guard, megafauna ban for tables and shipped maps (14-map arena whitelist), rumor-chart ruins stocked and guarded, outpost areas repel megafauna
@@ -103,4 +106,5 @@ Unique odds compound over draws: a 3-weight unique tier in red reaches a unique 
 
 - More themes: a corporate/salvage cache (non-syndicate gear).
 - Map caches into the remaining ruin sets (Progression Phase 2).
-- Ability-provisioning items (injectors, one-use spellbooks) as prime or unique entries — see [[Antag-boons]].
+- Ability-provisioning items: gene injectors are in (see above); one-use spellbooks as prime or unique entries — see [[Antag-boons]].
+- A shop route for gene injectors, priced against the loot odds; would need the medical category to gain a price band first.

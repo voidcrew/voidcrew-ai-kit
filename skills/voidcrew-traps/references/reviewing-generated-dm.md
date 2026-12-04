@@ -7,6 +7,7 @@ How to use it: grep the diff for the trigger in each item (`istype(`, `as anythi
 ### Overrides, signatures and includes
 - [ ] **Every new `.dm` file is included.** New game files need a `tgstation.dme` line; new unit tests need a line in `code/modules/unit_tests/_unit_tests.dm`. The IDE auto-includes and hides the omission. (`testing-and-builds.md`)
 - [ ] **Overrides copy the parent's default argument values.** A dropped `= default` makes every short caller pass null. (`dm-language.md`)
+- [ ] **No call passes `null` to get "no fallback".** An explicit `null` takes the parameter's default; pass `""` when that is what you mean. (`dm-language.md`)
 - [ ] **Overrides keep the parent's return value.** An override ending in a bare `..()` instead of `return ..()` or `. = ..()` returns null for a proc whose callers read the result.
 - [ ] **`..()` is present, or its absence is deliberate and commented.** Leaving it out deletes the upstream body. (`dm-language.md`)
 - [ ] **No parameter was inserted mid-list in an override that calls bare `..()`.** Bare `..()` forwards arguments by position. (`dm-language.md`)

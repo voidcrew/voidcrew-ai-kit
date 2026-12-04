@@ -5,14 +5,15 @@ a lesser degree) to work on Voidcrew. It gives them the project's rules, its kno
 traps, docs for every system, and tools to render maps. It also lays out a way of
 working with agents that keeps bad code out of the game.
 
-The kit is private. Do not post it, and never put credentials or server details in it.
+The kit is public and free to use under the AGPL (see [Licence](#10-licence)). Never put
+credentials or server details in it.
 
 ## 1. What is in it
 
 | Part | Where | What it does |
 |---|---|---|
 | Rules file | `rules/AGENTS.md` | The instructions every agent reads first. The installer copies it into your game checkout as `AGENTS.md`. |
-| Skills | `skills/` | Task guides that agents load when they need them. `voidcrew-traps` lists engine and codebase traps and has a review checklist. `dmm-mapping` builds and checks maps. `npc-outfit` dresses NPCs. |
+| Skills | `skills/` | Task guides that agents load when they need them. `voidcrew-traps` lists engine and codebase traps and has a review checklist. `dmm-mapping` builds and checks maps. `npc-outfit` dresses NPCs. `player-abuse-review` lists how players break features and gives a review procedure. `feature-design-pipeline` takes a gameplay feature from a rough idea to a balanced, reviewed plan that several agents can build in parallel, with a prompt for each stage. `gear-rating` rates gear by comparing it with its peers and keeps tiers, prices and gates in step with the code. |
 | Docs vault | `vault/` | One page per system (`vault/modules/`, `vault/core/`, `vault/edits/`), plus ship design studies. Start at `vault/Index.md`. It opens in Obsidian, but plain Markdown works too. |
 | Agent | `agents/deep-research.md` | A read-only research agent for Claude Code, for large audits. |
 | Hook | `hooks/` | A Claude Code hook that blocks commits, PRs and comments that contain AI attribution or session links. |
@@ -43,8 +44,7 @@ You can get the kit from git or from a release zip. The installer works the same
 for both. Keep the kit at a fixed path, such as `C:\code\voidcrew-ai-kit`: the skill
 links and the `VOIDCREW_KIT` variable point at it.
 
-**From git.** The repo is private; ask a maintainer for access. Clone it and run the
-installer on your game checkout:
+**From git.** Clone it and run the installer on your game checkout:
 
 ```
 git clone https://github.com/voidcrew/voidcrew-ai-kit.git C:\code\voidcrew-ai-kit
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File C:\code\voidcrew-ai-kit\install.ps1 -Ga
 **From a release zip.**
 
 1. Download the zip from the Releases page of
-   https://github.com/voidcrew/voidcrew-ai-kit, or get it from a maintainer.
+   https://github.com/voidcrew/voidcrew-ai-kit.
 2. Extract it into `C:\code\`. The zip holds one `voidcrew-ai-kit` folder, so the kit
    ends up at `C:\code\voidcrew-ai-kit`.
 3. If Windows refuses to run the scripts or shows a security warning, unblock the
@@ -238,6 +238,10 @@ edits to `tgstation.dme` and to shared modules, and one agent's `git checkout` c
 throw away the other's work. Give each agent its own worktree and branch, as in
 section 3, and run the installer for each new worktree.
 
+For a feature too big for one agent, the `feature-design-pipeline` skill describes a split
+that worked: one agent first adds every file, include and stub, then each agent builds a
+package of files only it owns, and one integration agent merges them and runs the tests once.
+
 A second model makes a good reviewer. After Claude Code writes a change, open Codex
 or Kimi in the same worktree and ask it to review the diff with the prompt in section
 7, or give it the plan to check. Different models make different mistakes, so a
@@ -280,14 +284,28 @@ When you find something agents keep getting wrong, add it to the kit:
 - **A new trap**: add it to the right file in `skills/voidcrew-traps/references/`, with
   the symptom, the cause, a code pointer and the fix. If reviewers can check for it, add
   a line to `reviewing-generated-dm.md`.
+- **A rule every agent should follow**: add it to `rules/AGENTS.md`, short and in the
+  imperative. Everyone gets it the next time they run the installer.
 - **A system changed**: update its vault page. `vault/_agent-guide.md` explains the page
   format. An agent can do the edit; check it against the code before you send it.
 
 Send changes as a pull request to https://github.com/voidcrew/voidcrew-ai-kit. If you
 installed from a zip, clone the repo to make the change. Never put credentials,
-tokens, server addresses, hostnames or player data in the kit. It is shared with every
+tokens, server addresses, hostnames or player data in the kit. Personal preferences,
+decisions about one past problem and anything about running the live server also stay
+out; keep those in your own private notes. It is shared with every
 developer and read by every agent.
 
 Whichever way you installed, do not delete the skill links with `Remove-Item -Recurse`
 in Windows PowerShell: on a directory junction it can delete the files inside the kit.
 Use `install.ps1 -Uninstall`.
+
+## 10. Licence
+
+The kit is licensed under the GNU Affero General Public License v3.0, the same licence as
+/tg/station and Voidcrew code. The full text is in `LICENSE`.
+
+The map examples in `skills/dmm-mapping/references/exemplars/` are excerpts of
+[/tg/station](https://github.com/tgstation/tgstation) maps (AGPL-3.0). Their PNG renders
+show /tg/station sprites, which are licensed under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

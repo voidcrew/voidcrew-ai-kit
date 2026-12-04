@@ -48,6 +48,10 @@ Movement and fire payloads gate in the **ship's thrust and fire layer, not the h
 
 These ship vars and the jam list hold `world.time` deadlines, so a missed `on_expire()` self-heals when the deadline passes. Overlapping payloads only clear a deadline they imposed themselves. The tier-4 helm payloads also break autopilot: Runaway Burn calls `disengage_autopilot()` on apply, and Poltergeist calls `interrupt_autopilot()` on every shove.
 
+### From a cyberdeck (unmerged, branch `feature/cyberdeck-hacks`, 2026-11-09, compiled only)
+
+A Facilities or Blackbox cyberdeck runs a cartridge with no suite and no lock (`voidcrew/modules/quickhacks/deck_exploits.dm`, `/datum/machine_quickhack/exploit`; see [[modules/cyberware]]). The hacker stands aboard the target hull holding the cartridge and points the deck at one of that ship's APCs or consoles; the upload is the payload's own warm-up with a clear line, then `new payload_type(target_ship, the hacker's nearest crewed hull or null, mode)` as the suite does. It burns a charge, honours `works_on_npc`, `can_apply`, hardened firewalls and the Neutral Zone, keeps the payload's cooldown per deck, and leaves no signature. It works in the yellow zone, where a suite cannot fire. One edit in `ew_intrusion.dm`: an idle NPC hull only turns on the attacking ship if it is flying and within lock range, since a deck's attacker may be far away or absent.
+
 ## Payload roster
 
 Launch balance values; none have been retuned in code since.
@@ -104,7 +108,7 @@ Launch balance values; none have been retuned in code since.
 - Status: `wip` — compiled and shipped to master in the 2026-09-07 merge. TODO: needs human input on whether EW has been playtested; the duration and signature numbers are still the first-pass values.
 - **comms_blackout** jams only the ship-scoped internal net; Wideband hailing still works by design, so a jammed crew can still call for help.
 - **runaway_burn / helm_poltergeist vs NPCs:** NPC AI moves by discrete `forceMove`, not momentum, so the hijacked burn adds drift on top of AI steering but does not fully suppress it. Both stay `works_on_npc = TRUE` since the shove is real. `drive_lockout` does fully stop NPCs.
-- **shield_collapse** uses the damage-break path (`break_ship_shields(graceful = FALSE)`), so shields come back at 0 health and must regenerate.
+- **shield_collapse** uses the damage-break path (`break_ship_shields(graceful = FALSE)`), so stored health resets to 0 and shields come back at half charge (`SHIP_SHIELD_RAISE_CHARGE_MULT`). A ship whose shields were already below half comes out ahead once it wears off.
 - **Balance watch:** `sensor_ghosts` has the best signature-per-second in tier 2; `fire_control_freeze` is short versus its cooldown, but two suites could nearly chain it, since only the purge/harden loop caps stacking (no per-ship stack limit). `runaway_burn` is weak against a stationary target and dangerous against a ship already at speed.
 - Last meaningful change: 2026-09-07
 

@@ -46,6 +46,7 @@ DM semantics: override chaining, default args, `..()`, named args, istype, lists
 - Defining the same proc twice chains the definitions instead of erroring
 - Some `voidcrew/edits/` files are full copies, and the upstream original is dead code
 - An override that drops the parent's default argument values gets null instead
+- An explicit `null` argument takes the default too
 - A bare `..()` forwards this proc's own arguments, by position
 - Named arguments fail on overrides that declare no parameters
 - `istype()` on a type path is always FALSE
@@ -246,6 +247,7 @@ Standing design rules: telegraphed hazards, boss design, zones, reward and risk,
 - Zones limit PvP, not power
 - Reward follows risk, and must beat the obvious alternative
 - Vouchers are the currency that cannot be farmed
+- Pay for work a player did, not for an item that exists
 - Tune at the spawn site, not on the shared type
 - Sensors buy reach and identity, not sight
 - Never act permanently on one bad reading

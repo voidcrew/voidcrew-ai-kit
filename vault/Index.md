@@ -61,10 +61,17 @@ The vision backbone — read these before doing planet-content work. Audits are 
 - [[Economy-audit]] — every credit/voucher faucet vs. sink (snapshot)
 - [[Loot-audit]] — every player-obtainable loot channel (2026-07-21 snapshot)
 - [[Missions-audit]] — the mission system: types, lifecycle, pain points, refactor proposals (2026-07-21 snapshot)
+- [[Automation-audit]] — every player automation system (belts, manipulator + monkeys, circuits, plumbing, bots) and the abuse patterns any payout feature must survive (2026-09-24 snapshot)
 
 ## Ship studies
 
 - [[ship-studies/index]] — per-hull map studies, the anatomy checklist and tone kit used for ship mapping
+
+---
+
+## Reference
+
+- [[Other-codebases]] — other SS13 codebases to take content from: repos, licences, mob AI frameworks, scouted mobs, gun sprite paths, how to fetch
 
 ---
 
@@ -83,15 +90,23 @@ The bulk of Voidcrew's custom features. One doc per folder in `voidcrew/modules/
 - [[modules/shuttle]] — Ship hardware: helm, thrusters, construction console, hull survey, parts extraction, survey
 - [[modules/overmap]] — Star-system map: zones, hazards, lazy planets and ruins, sensors, autopilot, derelicts
 - [[modules/ship_combat]] — weapons console: locks, missiles, lasers, assault pods, shields, cloak, interdictor, siphon
+- [[modules/gun_feel]] — Shiptest-style firing feel: camera kick, muzzle flash, flying casings, gunshot sounds, bullet streaks, hit flinch, faster bullets
+- [[modules/plasma_weapons]] — Cinder and Furnace plasma guns (flasks, heat, venting, ash limbs), Kestrel and Hornet lasers, plasma pirates
 - [[modules/electronic_warfare]] — ship hacking inside ship_combat: EW suite, exploit chips, trace and purge
 - [[modules/drop_pod]] — one-shot planet drop pod and ship-combat assault pod boarding
 - [[modules/transporter]] — Orbit-to-surface beam pad, console and transponders
 - [[modules/comms]] — telecomms-free ship/site-scoped radio, Wideband, per-ship communications console
+- [[modules/voip]] — branch implementation of proximity voice with automatic captions for voice-disabled players
 - [[modules/holopads]] — site-aware ship-to-ship holo-calls; the same pads ring for pirate hails
 - [[modules/circuits]] — Ship-scoped NTNet and NFC for circuits; USB links survive shuttle moves
 
 ### Threats and events
 - [[modules/npc_ships]] — Pirate AI pool: yellow shakedowns, red boarding gauntlets, negotiation, keys, bounties
+- [[modules/human_npcs]] — Human NPC base: real human bodies with AI, locked gear, throttled spawns, corpse cleanup
+- [[modules/bounties]] — Bounty hunting: wanted criminals, the kingpin and kill-only lairs on human bodies; live hand-ins at trader lockups, dead/trophy turn-ins on ship pads
+- [[modules/hyperviolence]] — Gore layer: hit lines, blood, head bursts, aimed crits, executions, finishers
+- [[modules/outpost_police]] — Outpost security: wanted stars, radio witnesses, stealth patrols, arrest/fine/jail, mixed stun/lethal squad, accomplices and the ban, bomb blame, killable traders, recovery crews and medics, stick-up, gate emag
+- [[modules/outpost_jobs]] — Fixer jobs: a fixer at each trader outpost hands out crime jobs (sabotage, smuggling, the safe, a hit, evidence, a jailbreak), graded for noise on the outpost police's crime signal
 - [[modules/dynamic_events]] — ship-scoped /tg/ random events; one crewed ship per firing, zone and hull-size gated
 - [[modules/lich]] — The Verdigris: opt-in galaxy-announced lich raid, persistent four-layer lair, hoard reward
 - [[modules/colosseum]] — Grand Colosseum PvP event venue with modes, wagering, spoils vault, gear shop
@@ -101,14 +116,18 @@ The bulk of Voidcrew's custom features. One doc per folder in `voidcrew/modules/
 - [[modules/mob_spawn]] — wasteland hermit corpse presets and outfits dropped when hermits die
 
 ### Outposts, trade and economy
-- [[modules/trade]] — Vouchers and three sanctuary trader outposts: shops, contracts, charts, favor, security
-- [[modules/player_outposts]] — Player-founded overmap outposts: deeds, residents, treasury, freight, research sharing, raidable claims
+- [[modules/trade]] — Vouchers and three sanctuary trader outposts: shops, contracts, charts, crew reputation, security (see [[modules/outpost_police]])
+- [[modules/trade_prison]] — Trader-outpost lockups: six-cell prison block and yard per outpost, player arrest sentences and yard jobs, NPC guards/prisoners/riots, front-desk warden and live bounty hand-ins
+- [[modules/player_outposts]] — Player-founded overmap outposts: deeds, residents, treasury, freight, research sharing, service rooms and ship bays
+- [[modules/ship_saves]] — Pay ship parts to save a ship in a ship bay, retrieve it once in a later round; three slots per player
 - [[modules/cargo]] — per-ship bank, cargo console, ephemeral cargo shuttle, siphon lock, shuttle loans
 - [[modules/missions]] — contract board built from objective datums: ruins, planets, research, hunts, outposts
 - [[modules/drug_smuggling]] — Vex's drug-run contract: recipes, lab minigames, NT customs patrol
 - [[modules/loot]] — zone caches with four-tier theme pools, zone guard markers, flat abandoned-crate channel
 - [[modules/weapons_bench]] — Blueprint-gated gun recipes in the crafting menu, plus neural imprinting
 - [[modules/cyberware]] — Splice's black-market chrome, capacity limit, Chrome Cradle, chrome salvage
+- [[modules/gear_catalog]] — what every item does and how players get it, tracked tier ratings, and the pull request check on gates and prices
+- [[modules/metrics]] — round_metric SQL event log for balance work: money, trade, missions, research, pirates, combat, deaths; ready queries
 - [[modules/vending]] — Free vending override and marine gun-voucher vendors
 - [[modules/mining]] — mining tweaks: survivor gear, WhiteSands flora, crew-owned fultons, tendril chest table
 
@@ -118,7 +137,8 @@ The bulk of Voidcrew's custom features. One doc per folder in `voidcrew/modules/
 - [[modules/teams]] — Per-ship crew team datum, friendly HUD, multi-ship membership
 - [[modules/cryo]] — per-ship cryo console and pods: join gate, job slots, return to cryosleep
 - [[modules/preferences]] — Lobby ship-role category preferences feeding roundstart crew dealing and captain selection
-- [[modules/onboarding]] — First-time notice, orientation briefing, unarmed-ship zone advisories
+- [[modules/onboarding]] — First-time notice, unarmed-ship zone advisories
+- [[modules/tutorials]] — Passive tutorial checklist panel, opens on spawn, saved per ckey
 - [[modules/outfits]] — Faction-themed job outfits that hull templates and ship themes assign to crew
 - [[modules/clothing]] — SolGov clothing set plus welding-rated sunglasses override
 - [[modules/intents]] — opt-in classic help/disarm/grab/harm intent selector replacing the combat toggle

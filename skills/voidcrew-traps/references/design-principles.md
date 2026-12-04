@@ -62,6 +62,19 @@ lathe-printable voucher buyback breaks the economy in one shift.
 
 Where: `voidcrew/modules/trade/shop_buyback.dm` (header), `voidcrew/modules/trade/voucher.dm`.
 
+### Pay for work a player did, not for an item that exists
+
+Players can build belts, Big Manipulators with mindless monkey workers, circuits that hear speech,
+endless plumbing and free vendors from roundstart. Any feature that pays for "an item of type X
+arrived" or "this state is good" will be fed by those. Before designing a payout, check each
+abuse pattern in the vault's Automation audit: buy-and-resell, laundering through the deep fryer,
+pre-staging the answer before the request exists, monkey labour, AFK bodies keeping AI awake,
+stockpiles, and filler items. Stamp provenance when a player-driven step creates the item,
+count only deliveries that arrive after the request, and pay machine deliveries a lower rate.
+
+Where: `vault/Automation-audit.md` (kit), `code/game/machinery/big_manipulator.dm`,
+`code/datums/ai/_ai_controller.dm` (`get_expected_ai_status`), `voidcrew/modules/vending/_vending.dm`.
+
 ### Tune at the spawn site, not on the shared type
 
 Mob types, items and turfs are reused across zones and systems. Scale difficulty or value
